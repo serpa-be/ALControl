@@ -35,7 +35,7 @@ struct CalendarioView: View {
         }
     }
 
-    // MARK: - Cabeçalho do Mês
+    // MARK: - Cabeçalho do Mês 
 
     private var cabecalhoMes: some View {
         HStack {
