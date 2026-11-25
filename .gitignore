@@ -1,0 +1,10 @@
+# Projeto gerado pelo XcodeGen
+*.xcodeproj
+*.xcworkspace
+
+# Xcode / build
+xcuserdata/
+DerivedData/
+build/
+.build/
+.DS_Store
