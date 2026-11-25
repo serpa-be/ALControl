@@ -114,11 +114,6 @@ struct ReservasView: View {
             Text(reservas.isEmpty
                  ? "Toca em + para adicionar a tua primeira reserva."
                  : "Escolhe outro mês ou adiciona uma reserva.")
-        } actions: {
-            if reservas.isEmpty {
-                Button("Carregar dados de exemplo") { SeedData.inserir(em: context) }
-                    .buttonStyle(.bordered)
-            }
         }
         .frame(maxHeight: .infinity)
     }
@@ -141,5 +136,5 @@ struct ReservasView: View {
 
 #Preview {
     ReservasView()
-        .modelContainer(SeedData.previewContainer)
+        .modelContainer(for: Reserva.self, inMemory: true)
 }

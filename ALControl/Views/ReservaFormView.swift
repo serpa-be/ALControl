@@ -152,8 +152,3 @@ struct ReservaFormView: View {
         dismiss()
     }
 }
-
-#Preview {
-    ReservaFormView()
-        .modelContainer(SeedData.previewContainer)
-}

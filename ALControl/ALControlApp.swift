@@ -16,7 +16,7 @@ struct ALControlApp: App {
 
 /// TabView principal: Reservas | Calendário | Estatísticas.
 struct RootView: View {
-    var body: some View {
+    var body: some View { 
         TabView {
             ReservasView()
                 .tabItem { Label("Reservas", systemImage: "calendar.badge.clock") }

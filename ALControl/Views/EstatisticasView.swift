@@ -180,8 +180,3 @@ extension View {
                         in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
-
-#Preview {
-    EstatisticasView()
-        .modelContainer(SeedData.previewContainer)
-}
