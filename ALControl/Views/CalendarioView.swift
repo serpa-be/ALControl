@@ -35,7 +35,7 @@ struct CalendarioView: View {
         }
     }
 
-    // MARK: - Cabeçalho do Mês 
+    // MARK: - Cabeçalho do Mês
 
     private var cabecalhoMes: some View {
         HStack {
@@ -49,9 +49,8 @@ struct CalendarioView: View {
 
             Spacer()
 
-            Text(mesExibido, format: .dateTime.month(.wide).year())
+            Text(mesExibido.formatted(.dateTime.month(.wide).year()).localizedCapitalized)
                 .font(.title3.weight(.semibold))
-                .textCase(.capitalize)
 
             Spacer()
 
@@ -141,10 +140,7 @@ struct CalendarioView: View {
                 VStack(spacing: 1) {
                     Text(data, format: .dateTime.day())
                         .font(.subheadline.weight(selecionado || eHoje ? .bold : .medium))
-                        .foregroundStyle(
-                            !mesmoMes ? .tertiary :
-                            corTextoNumero(para: segmentos)
-                        )
+                        .foregroundStyle(corTextoNumero(para: segmentos, mesmoMes: mesmoMes))
 
                     if eHoje {
                         Circle()
@@ -228,8 +224,13 @@ struct CalendarioView: View {
         }
     }
 
-    private func corTextoNumero(para segmentos: [SegmentoDia]) -> Color {
-        guard let primeiro = segmentos.first else { return .primary }
+    private func corTextoNumero(para segmentos: [SegmentoDia], mesmoMes: Bool) -> Color {
+        if !mesmoMes {
+            return Color(.tertiaryLabel)
+        }
+        guard let primeiro = segmentos.first else {
+            return .primary
+        }
         return primeiro.pago ? Color.green.opacity(0.95) : Color.orange.opacity(0.95)
     }
 
@@ -242,9 +243,8 @@ struct CalendarioView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(diaSelecionado, format: .dateTime.weekday(.wide).day().month(.wide))
+                    Text(diaSelecionado.formatted(.dateTime.weekday(.wide).day().month(.wide)).localizedCapitalized)
                         .font(.headline)
-                        .textCase(.capitalize)
                     Text(doDia.isEmpty ? "Dia disponível" : "\(doDia.count) \(doDia.count == 1 ? "reserva" : "reservas")")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
