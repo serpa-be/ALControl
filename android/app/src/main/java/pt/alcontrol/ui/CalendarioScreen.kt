@@ -162,7 +162,7 @@ private fun GrelhaMes(
                         onDragEnd = {
                             if (total < -100f) aoDeslizar(1) else if (total > 100f) aoDeslizar(-1)
                         },
-                        onDrag = { _, dx -> total += dx }
+                        onHorizontalDrag = { _, dx -> total += dx }
                     )
                 },
             verticalArrangement = Arrangement.spacedBy(6.dp)
