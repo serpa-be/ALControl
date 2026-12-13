@@ -3,19 +3,25 @@ name: iOS CI
 on:
   push:
     branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
   pull_request:
-  workflow_dispatch: # permite correr manualmente no separador Actions
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:        # permite correr manualmente no separador Actions
 
 # Cancela execuções antigas do mesmo branch/PR.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ios-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build IPA (iOS)
-    runs-on: macos-15 # se precisares de um Xcode mais recente, muda para uma imagem mais nova
+    name: Build + IPA sem assinatura
+    runs-on: macos-15       # se precisares de um Xcode mais recente, muda para uma imagem mais nova
     timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: ios   # todos os passos "run" correm dentro de ios/
 
     steps:
       - name: Checkout
@@ -30,26 +36,38 @@ jobs:
       - name: Gerar projeto Xcode
         run: xcodegen generate
 
-      - name: Compilar (sem assinatura)
+      - name: Compilar para dispositivo (sem assinatura)
         run: |
           set -o pipefail
-          xcodebuild \
+          xcodebuild build \
             -project ALControl.xcodeproj \
             -scheme ALControl \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
-            build
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build.log
 
-      - name: Criar .ipa
+      - name: Empacotar .ipa (sem assinatura)
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/ALControl.app Payload/
-          zip -r ALControl.ipa Payload
+          zip -qry ALControl-unsigned.ipa Payload
 
-      - name: Upload IPA
+      - name: Guardar artifact (.ipa)
         uses: actions/upload-artifact@v4
         with:
-          name: ALControl-ipa
-          path: ALControl.ipa
+          name: ALControl-unsigned-ipa
+          path: ios/ALControl-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Guardar log do build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ios/build.log
+          if-no-files-found: ignore
