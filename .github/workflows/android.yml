@@ -14,9 +14,14 @@ concurrency:
 
 jobs:
   build:
-    name: Build APK (debug)
+    name: Build APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
+    env:
+      # Vazio se o secret não existir (ex.: pull requests de forks) -> build debug.
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      VERSION_CODE: ${{ github.run_number }}
 
     steps:
       - name: Checkout
@@ -34,13 +39,30 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      # --- Com keystore: APK release assinado com a TUA chave (atualiza sem perder dados) ---
+      - name: Preparar keystore
+        if: env.KEYSTORE_B64 != ''
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/alcontrol.jks"
+
+      - name: Compilar APK release (assinado)
+        if: env.KEYSTORE_B64 != ''
+        working-directory: android
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/alcontrol.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
+
+      # --- Sem keystore: APK debug (não atualiza por cima de outro; só para testes) ---
       - name: Compilar APK debug
+        if: env.KEYSTORE_B64 == ''
         working-directory: android
         run: gradle assembleDebug --stacktrace
 
       - name: Guardar artifact (.apk)
         uses: actions/upload-artifact@v4
         with:
-          name: ALControl-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: ALControl-apk
+          path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error

@@ -13,12 +13,29 @@ android {
         applicationId = "pt.alcontrol"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // Sobe a cada build do CI (tem de aumentar para o Android aceitar a atualização).
+        versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = "1.0"
     }
 
+    // Assinatura de release: só ativa quando o CI fornece a keystore (via variáveis de ambiente).
+    val keystorePath: String? = System.getenv("KEYSTORE_PATH")
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
