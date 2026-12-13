@@ -39,3 +39,8 @@ Localmente, em alternativa ao passo manual descrito acima:
     brew install xcodegen
     xcodegen generate
     open ALControl.xcodeproj
+
+## Versão Android
+Pasta `android/` (Kotlin + Jetpack Compose + Room). O workflow `.github/workflows/android.yml`
+compila um APK debug e publica-o como artifact (`ALControl-debug-apk`).
+Localmente: abre a pasta `android/` no Android Studio e corre ▶︎.
