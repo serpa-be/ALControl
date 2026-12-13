@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import pt.alcontrol.ui.CalendarioScreen
 import pt.alcontrol.ui.EstatisticasScreen
 import pt.alcontrol.ui.ReservasScreen
 
@@ -28,7 +29,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Navegação principal: Reservas | Estatísticas. */
+/** Navegação principal: Reservas | Calendário | Estatísticas. */
 @Composable
 private fun Raiz(vm: ReservasViewModel) {
     val reservas by vm.reservas.collectAsStateWithLifecycle()
@@ -38,13 +39,19 @@ private fun Raiz(vm: ReservasViewModel) {
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(selected = tab == 0, onClick = { tab = 0 },
-                    icon = { Text("📅") }, label = { Text("Reservas") })
+                    icon = { Text("📋") }, label = { Text("Reservas") })
                 NavigationBarItem(selected = tab == 1, onClick = { tab = 1 },
+                    icon = { Text("🗓️") }, label = { Text("Calendário") })
+                NavigationBarItem(selected = tab == 2, onClick = { tab = 2 },
                     icon = { Text("📊") }, label = { Text("Estatísticas") })
             }
         }
     ) { padding ->
         val m = Modifier.padding(padding)
-        if (tab == 0) ReservasScreen(reservas, vm, m) else EstatisticasScreen(reservas, m)
+        when (tab) {
+            0 -> ReservasScreen(reservas, vm, m)
+            1 -> CalendarioScreen(reservas, m)
+            else -> EstatisticasScreen(reservas, m)
+        }
     }
 }
