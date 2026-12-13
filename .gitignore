@@ -16,3 +16,12 @@ android/app/build/
 android/local.properties
 *.iml
 .idea/
+
+# Chaves de assinatura (nunca versionar)
+*.jks
+*.keystore
+keystore.properties
+secrets.txt
+
+# Script local para gerar a keystore (nao versionar)
+scripts/gerar-keystore.ps1
